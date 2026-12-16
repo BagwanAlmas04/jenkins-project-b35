@@ -1,0 +1,24 @@
+
+pipeline {
+    agent any
+
+    stages {
+        stage('PULL STAGE') {
+            steps {
+                echo "Pull success"
+            }
+        }
+
+        stage('Build STAGE') {
+            steps {
+                echo "build success"
+            }
+        }
+
+        stage('Test STAGE') {
+            steps {
+                echo "test success"
+            }
+        }
+    }
+}
