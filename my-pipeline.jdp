@@ -14,8 +14,7 @@ pipeline {
             steps {
                 dir('backend') {
                     sh 'java -version'
-                    sh 'mvn -version'
-                    sh 'mvn clean package -DskipTests'
+                    sh 'mvn -version'                    sh 'mvn clean package -DskipTests'
                 }
             }
         }
@@ -24,6 +23,7 @@ pipeline {
             steps {
                 dir('backend') {
                     sh 'mvn test'
+                    sh 'mvn surefire-report:report'
                     echo 'MAVEN TEST SUCCESS'
                 }
             }
