@@ -24,8 +24,8 @@ pipeline {
                             mvn org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
                               -Dsonar.projectKey=student-app \
                               -Dsonar.projectName=student-app \
-                              -Dsonar.host.url=http://13.234.69.151:9000 \
-                              -Dsonar.token=sqa_3755fcfaa12a9d2b91dc31ecd387ca22538e7e4c
+                              -Dsonar.host.url=http://15.252.83.174:9000 \
+                              -Dsonar.token=$SONAR_TOKEN
                         '''
                     }
                 }
