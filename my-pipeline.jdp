@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -19,6 +20,15 @@ pipeline {
             }
         }
 
+        stage('TEST-STAGE') {
+            steps {
+                dir('backend') {
+                    sh 'mvn test'
+                    echo 'MAVEN TEST SUCCESS'
+                }
+            }
+        }
+
         stage('TEST-SonarQube-Scan') {
             steps {
                 dir('backend') {
@@ -32,7 +42,7 @@ pipeline {
                         '''
                     }
                 }
-                echo 'TEST SUCCESS'
+                echo 'SONARQUBE SCAN SUCCESS'
             }
         }
 
@@ -43,3 +53,4 @@ pipeline {
         }
     }
 }
+
