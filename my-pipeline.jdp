@@ -1,23 +1,44 @@
-
 pipeline {
     agent any
 
     stages {
-        stage('PULL STAGE') {
+        stage('PULL-STAGE') {
             steps {
-                echo "Pull success"
+                git 'https://github.com/BagwanAlmas04/jenkins-project-b35.git'
+                echo 'PULL SUCCESS'
             }
         }
 
-        stage('Build STAGE') {
+        stage('BUILD-Maven') {
             steps {
-                echo "build success"
+                dir('backend') {
+                    sh 'java -version'
+                    sh 'mvn -version'
+                    sh 'mvn clean package -DskipTests'
+                }
             }
         }
 
-        stage('Test STAGE') {
+        stage('TEST-SonarQube-Scan') {
             steps {
-                echo "test success"
+                dir('backend') {
+                    withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
+                        sh '''
+                            mvn org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
+                              -Dsonar.projectKey=student-app \
+                              -Dsonar.projectName=student-app \
+                              -Dsonar.host.url=http://13.234.69.151:9000 \
+                              -Dsonar.token=sqa_3755fcfaa12a9d2b91dc31ecd387ca22538e7e4c
+                        '''
+                    }
+                }
+                echo 'TEST SUCCESS'
+            }
+        }
+
+        stage('DEPLOY-STAGE') {
+            steps {
+                echo 'DEPLOY SUCCESS'
             }
         }
     }
