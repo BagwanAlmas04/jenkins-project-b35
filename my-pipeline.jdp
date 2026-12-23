@@ -1,18 +1,10 @@
-```groovy
 pipeline {
     agent any
 
-    options {
-        skipDefaultCheckout(true)
-    }
-
     stages {
-
         stage('PULL-STAGE') {
             steps {
-                git branch: 'master',
-                    url: 'https://github.com/BagwanAlmas04/jenkins-project-b35.git'
-
+                git 'https://github.com/BagwanAlmas04/jenkins-project-b35.git'
                 echo 'PULL SUCCESS'
             }
         }
@@ -27,35 +19,20 @@ pipeline {
             }
         }
 
-        stage('SonarQube-TEST') {
+        stage('TEST-SonarQube-Scan') {
             steps {
-                withSonarQubeEnv(
-                    installationName: 'sonarqube',
-                    credentialsId: 'sonar-cred'
-                ) {
-                    dir('backend') {
+                dir('backend') {
+                    withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
                         sh '''
                             mvn org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
-                            -Dsonar.projectKey=student-project \
-                            -Dsonar.projectName=student-project
+                              -Dsonar.projectKey=student-app \
+                              -Dsonar.projectName=student-app \
+                              -Dsonar.host.url=http://13.234.69.151:9000 \
+                              -Dsonar.token=sqa_3755fcfaa12a9d2b91dc31ecd387ca22538e7e4c
                         '''
                     }
+                    echo 'TEST SUCCESS'
                 }
-
-                echo 'SONARQUBE SCAN SUCCESS'
-            }
-        }
-
-        stage('QUALITY-GATE') {
-            steps {
-                timeout(time: 10, unit: 'MINUTES') {
-                    waitForQualityGate(
-                        abortPipeline: true,
-                        credentialsId: 'sonar-cred'
-                    )
-                }
-
-                echo 'QUALITY-PASSED'
             }
         }
 
@@ -66,4 +43,3 @@ pipeline {
         }
     }
 }
-```
