@@ -3,9 +3,12 @@ pipeline {
     agent any
 
     stages {
+
         stage('PULL-STAGE') {
             steps {
-                git 'https://github.com/BagwanAlmas04/jenkins-project-b35.git'
+                git branch: 'master',
+                    url: 'https://github.com/BagwanAlmas04/jenkins-project-b35.git'
+
                 echo 'PULL SUCCESS'
             }
         }
@@ -14,7 +17,9 @@ pipeline {
             steps {
                 dir('backend') {
                     sh 'java -version'
-                    sh 'mvn -version'                    sh 'mvn clean package -DskipTests'
+                    sh 'mvn -version'
+                    sh 'mvn clean compile'
+                    echo 'BUILD SUCCESS'
                 }
             }
         }
@@ -24,21 +29,32 @@ pipeline {
                 dir('backend') {
                     sh 'mvn test'
                     sh 'mvn surefire-report:report'
-                    echo 'MAVEN TEST SUCCESS'
+                    echo 'TEST SUCCESS'
                 }
             }
         }
 
-        stage('TEST-SonarQube-Scan') {
+        stage('PACKAGE-STAGE') {
             steps {
                 dir('backend') {
-                    withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
+                    sh 'mvn package -DskipTests'
+                    echo 'PACKAGE SUCCESS'
+                }
+            }
+        }
+
+        stage('SONARQUBE-SCAN') {
+            steps {
+                dir('backend') {
+                    withCredentials([
+                        string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')
+                    ]) {
                         sh '''
-                            mvn org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
-                              -Dsonar.projectKey=student-app \
-                              -Dsonar.projectName=student-app \
-                              -Dsonar.host.url=http://13.234.69.151:9000 \
-                              -Dsonar.token=sqa_3755fcfaa12a9d2b91dc31ecd387ca22538e7e4c
+                            mvn org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar \
+                            -Dsonar.projectKey=student-app \
+                            -Dsonar.projectName=student-app \
+                            -Dsonar.host.url=http://13.234.69.151:9000 \
+                            -Dsonar.token=sqa_3755fcfaa12a9d2b91dc31ecd387ca22538e7e4c
                         '''
                     }
                 }
@@ -48,7 +64,10 @@ pipeline {
 
         stage('DEPLOY-STAGE') {
             steps {
-                echo 'DEPLOY SUCCESS'
+                dir('backend') {
+                    sh 'mvn deploy -DskipTests'
+                    echo 'DEPLOY SUCCESS'
+                }
             }
         }
     }
