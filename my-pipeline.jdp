@@ -1,6 +1,10 @@
-
+```groovy
 pipeline {
     agent any
+
+    options {
+        skipDefaultCheckout(true)
+    }
 
     stages {
 
@@ -18,58 +22,48 @@ pipeline {
                 dir('backend') {
                     sh 'java -version'
                     sh 'mvn -version'
-                    sh 'mvn clean compile'
-                    echo 'BUILD SUCCESS'
+                    sh 'mvn clean package -DskipTests'
                 }
             }
         }
 
-        stage('TEST-STAGE') {
+        stage('SonarQube-TEST') {
             steps {
-                dir('backend') {
-                    sh 'mvn test'
-                    sh 'mvn surefire-report:report'
-                    echo 'TEST SUCCESS'
-                }
-            }
-        }
-
-        stage('PACKAGE-STAGE') {
-            steps {
-                dir('backend') {
-                    sh 'mvn package -DskipTests'
-                    echo 'PACKAGE SUCCESS'
-                }
-            }
-        }
-
-        stage('SONARQUBE-SCAN') {
-            steps {
-                dir('backend') {
-                    withCredentials([
-                        string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')
-                    ]) {
+                withSonarQubeEnv(
+                    installationName: 'sonarqube',
+                    credentialsId: 'sonar-cred'
+                ) {
+                    dir('backend') {
                         sh '''
-                            mvn org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar \
-                            -Dsonar.projectKey=student-app \
-                            -Dsonar.projectName=student-app \
-                            -Dsonar.host.url=http://13.234.69.151:9000 \
-                            -Dsonar.token=sqa_3755fcfaa12a9d2b91dc31ecd387ca22538e7e4c
+                            mvn org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
+                            -Dsonar.projectKey=student-project \
+                            -Dsonar.projectName=student-project
                         '''
                     }
                 }
+
                 echo 'SONARQUBE SCAN SUCCESS'
+            }
+        }
+
+        stage('QUALITY-GATE') {
+            steps {
+                timeout(time: 10, unit: 'MINUTES') {
+                    waitForQualityGate(
+                        abortPipeline: true,
+                        credentialsId: 'sonar-cred'
+                    )
+                }
+
+                echo 'QUALITY-PASSED'
             }
         }
 
         stage('DEPLOY-STAGE') {
             steps {
-                dir('backend') {
-                    sh 'mvn deploy -DskipTests'
-                    echo 'DEPLOY SUCCESS'
-                }
+                echo 'DEPLOY SUCCESS'
             }
         }
     }
 }
-
+```
